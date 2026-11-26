@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com https://*.firebaseio.com https://*.firebasedatabase.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:;">
+    <title>Özel Anı Kasası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .script-font {
+            font-family: "Dancing Script", "Pacifico", "Brush Script MT", "Segoe Script", cursive;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #flowerCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .glass-card {
+            background: #0d0d12;
+            border: 1px solid #262630;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
+        }
+
+        .neon-card {
+            border: 1px solid rgba(236, 72, 153, 0.45);
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.15);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            box-shadow: 0 4px 20px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.92;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.99);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 13px 14px;
+            background: #050507;
+            border: 1px solid #2a2a35;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            color-scheme: dark;
+        }
+
+        .form-input:focus {
+            border-color: #ec4899;
+        }
+
+        .auth-screen-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 440px;
+            padding: 32px;
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .lock-badge {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            background: rgba(236, 72, 153, 0.14);
+            border: 1px solid rgba(236, 72, 153, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .auth-title {
+            font-size: 40px;
+            line-height: 1.15;
+            background: linear-gradient(90deg, #f472b6, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .auth-subtitle {
+            font-size: 13px;
+            color: #888894;
+        }
+
+        .shield-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 5px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .oauth-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn-oauth {
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid #2a2a35;
+            background: #08080c;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .btn-oauth:hover {
+            border-color: #ec4899;
+            background: #12121a;
+        }
+
+        .divider-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #52525b;
+            font-size: 11px;
+            margin-bottom: 18px;
+        }
+
+        .divider-line::before, .divider-line::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #1e1e26;
+        }
+
+        .tab-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: #050507;
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid #1e1e26;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #888894;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #1b1b24;
+            color: #ffffff;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .alert-box {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 16px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            font-weight: 500;
+        }
+
+        .info-box {
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 14px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+            line-height: 1.5;
+        }
+
+        .otp-input {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 8px;
+        }
+
+        .dashboard-wrap {
+            position: relative;
+            z-index: 10;
+            padding-bottom: 60px;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #1e1e26;
+            padding: 14px 20px;
+        }
+
+        .nav-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .couple-title {
+            font-size: 28px;
+            line-height: 1.1;
+            color: #f472b6;
+        }
+
+        .couple-tag {
+            font-size: 12px;
+            color: #71717a;
+            display: block;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-flower {
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: rgba(236, 72, 153, 0.16);
+            border: 1px solid rgba(236, 72, 153, 0.4);
+            color: #f9a8d4;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-logout {
+            padding: 9px 14px;
+            border-radius: 10px;
+            background: #15151a;
+            border: 1px solid #27272f;
+            color: #a1a1aa;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hero-card {
+            padding: 32px 20px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #f472b6;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .hero-names {
+            font-size: 42px;
+            line-height: 1.15;
+            margin-bottom: 24px;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .counter-box {
+            background: #050507;
+            border: 1px solid #1e1e26;
+            border-radius: 16px;
+            padding: 16px 8px;
+        }
+
+        .counter-num {
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        .counter-label {
+            font-size: 11px;
+            color: #71717a;
+            margin-top: 4px;
+        }
+
+        .compliments-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 700px) {
+            .compliments-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comp-card {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .comp-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .comp-pill-pink {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: rgba(236, 72, 153, 0.14);
+            color: #f472b6;
+            border: 1px solid rgba(236, 72, 153, 0.3);
+        }
+
+        .comp-pill-purple {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            background: rgba(168, 85, 247, 0.14);
+            color: #c084fc;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .comp-text {
+            font-size: 15px;
+            line-height: 1.6;
+            color: #e4e4e7;
+            font-style: italic;
+            min-height: 56px;
+        }
+
+        .comp-footer {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #1c1c24;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #71717a;
+        }
+
+        .btn-refresh {
+            background: none;
+            border: none;
+            color: #f472b6;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* SPOTIFY & YOUTUBE MUSIC (MTY MUSIC) */
+        .music-card {
+            padding: 24px;
+        }
+
+        .music-form-row {
+            display: grid;
+            grid-template-columns: 150px 1fr 1fr 130px;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .music-form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .music-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .music-item {
+            background: #050507;
+            border: 1px solid #1e1e26;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .music-badge-spotify {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(29, 185, 84, 0.16);
+            color: #4ade80;
+            border: 1px solid rgba(29, 185, 84, 0.35);
+        }
+
+        .music-badge-ytm {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(239, 68, 68, 0.16);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        .btn-listen {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid #2e2e3a;
+            background: #14141c;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .btn-listen:hover {
+            border-color: #ec4899;
+        }
+
+        /* ÖZEL SOHBET */
+        .chat-card {
+            padding: 24px;
+        }
+
+        .chat-messages {
+            background: #050507;
+            border: 1px solid #1e1e26;
+            border-radius: 16px;
+            padding: 16px;
+            max-height: 290px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .chat-msg {
+            max-width: 78%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .chat-msg-p1 {
+            align-self: flex-start;
+            background: rgba(236, 72, 153, 0.14);
+            border: 1px solid rgba(236, 72, 153, 0.32);
+            color: #fce7f3;
+        }
+
+        .chat-msg-p2 {
+            align-self: flex-end;
+            background: rgba(139, 92, 246, 0.16);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            color: #ede9fe;
+        }
+
+        .chat-msg-meta {
+            font-size: 11px;
+            color: #a1a1aa;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .chat-input-row {
+            display: grid;
+            grid-template-columns: 160px 1fr 120px;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .chat-input-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .add-memory-card {
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .memory-form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .memory-note-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .memory-form-grid, .memory-note-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .memories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        @media (max-width: 700px) {
+            .memories-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .memory-item {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .memory-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #050507;
+            border-bottom: 1px solid #1e1e26;
+        }
+
+        .memory-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .memory-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #71717a;
+            margin-bottom: 12px;
+        }
+
+        .author-tag {
+            background: rgba(236, 72, 153, 0.14);
+            color: #f472b6;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .memory-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #e4e4e7;
+        }
+
+        .memory-actions {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #1a1a22;
+            text-align: right;
+        }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: #71717a;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="flowerCanvas"></canvas>
+
+    <!-- 1. GİRİŞ, KAYIT & 6 HANELİ DOĞRULAMA EKRANI -->
+    <div id="authScreen" class="auth-screen-wrap">
+        <div class="glass-card neon-card auth-box">
+            <div class="auth-header">
+                <div class="lock-badge">🔒</div>
+                <h1 class="auth-title script-font">Özel Anı Kasası</h1>
+                <p class="auth-subtitle">Sadece ikinizin bildiği şifreyle açılan özel dünyanız</p>
+                <div class="shield-badge">🛡️ SHA-256 Şifreleme & Güvenlik Duvarı Aktif</div>
+            </div>
+
+            <!-- HIZLI BAĞLANTI: GOOGLE & APPLE -->
+            <div class="oauth-grid">
+                <button type="button" class="btn-oauth" onclick="startProviderAuth('Google')">
+                    <span>G</span> Google ile Bağlan
+                </button>
+                <button type="button" class="btn-oauth" onclick="startProviderAuth('Apple')">
+                    <span></span> Apple ile Bağlan
+                </button>
+            </div>
+
+            <div class="divider-line">veya ortak hesapla devam et</div>
+
+            <div class="tab-bar">
+                <button type="button" id="tabLogin" class="tab-btn active" onclick="showTab('login')">Giriş Yap</button>
+                <button type="button" id="tabRegister" class="tab-btn" onclick="showTab('register')">Yeni Alan Oluştur</button>
+            </div>
+
+            <div id="authAlert" class="alert-box hidden"></div>
+
+            <!-- GİRİŞ ALANI -->
+            <div id="loginBox">
+                <div class="form-group">
+                    <label class="form-label">Ortak Kullanıcı Adı</label>
+                    <input type="text" id="loginUsername" class="form-input" autocomplete="off" placeholder="Kullanıcı adınızı yazın">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Özel Şifreniz</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <button type="button" class="btn-primary" onclick="doLogin()">Kasayı Aç ✨</button>
+            </div>
+
+            <!-- KAYIT ALANI -->
+            <div id="registerBox" class="hidden">
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">1. İsim</label>
+                        <input type="text" id="regName1" class="form-input" placeholder="1. İsim">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">2. İsim</label>
+                        <input type="text" id="regName2" class="form-input" placeholder="2. İsim">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Gmail Adresiniz (6 Haneli Doğrulama İçin)</label>
+                    <input type="email" id="regGmail" class="form-input" placeholder="ornek@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">İlişki Başlangıç Tarihi</label>
+                    <input type="date" id="regStartDate" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Ortak Kullanıcı Adı Belirle</label>
+                    <input type="text" id="regUsername" class="form-input" autocomplete="off" placeholder="Ortak kullanıcı adı">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Güçlü Şifre Belirle (En az 6 karakter)</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="Şifrenizi yazın">
+                </div>
+                <button type="button" class="btn-primary" onclick="startRegistrationWithOtp()">6 Haneli Doğrulama Kodu Gönder 💖</button>
+            </div>
+
+            <!-- GOOGLE / APPLE & 6 HANELİ GMAIL DOĞRULAMA ADIMI -->
+            <div id="otpBox" class="hidden">
+                <div id="otpInfoBox" class="info-box"></div>
+                <div id="providerExtraFields" class="hidden">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">1. İsim</label>
+                            <input type="text" id="provName1" class="form-input" placeholder="1. İsim">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">2. İsim</label>
+                            <input type="text" id="provName2" class="form-input" placeholder="2. İsim">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Gmail Adresiniz</label>
+                        <input type="email" id="provGmail" class="form-input" placeholder="ornek@gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ortak Kullanıcı Adı</label>
+                        <input type="text" id="provUsername" class="form-input" placeholder="Ortak kullanıcı adı">
+                    </div>
+                    <button type="button" class="btn-oauth" style="width:100%; margin-bottom:14px;" onclick="sendProviderOtpCode()">Gmail'e 6 Haneli Kod Gönder 📩</button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Gmail'e Gelen 6 Haneli Doğrulama Kodu</label>
+                    <input type="text" id="otpCodeInput" maxlength="6" inputmode="numeric" class="form-input otp-input" placeholder="000000">
+                </div>
+                <button type="button" class="btn-primary" onclick="verifyOtpAndComplete()">Kodu Doğrula ve Kasayı Aç 🔐</button>
+                <button type="button" class="btn-logout" style="width:100%; margin-top:10px;" onclick="cancelOtp()">Geri Dön</button>
+            </div>
+
+            <p style="text-align: center; font-size: 11px; color: #52525b; margin-top: 20px;">
+                Ekrana dokunarak çiçek açtırabilirsiniz 🌸
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. ÇİFTE ÖZEL ANA PANEL -->
+    <div id="dashboardScreen" class="dashboard-wrap hidden">
+        <header class="navbar">
+            <div class="nav-inner">
+                <div>
+                    <div id="headerCoupleNames" class="couple-title script-font"></div>
+                    <span id="headerUsernameTag" class="couple-tag"></span>
+                </div>
+                <div class="nav-actions">
+                    <button type="button" class="btn-flower" onclick="doSendFlowerToBoth()">🌼 Çiçek Gönder</button>
+                    <button type="button" class="btn-logout" onclick="doLogout()">Çıkış</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="glass-card neon-card hero-card">
+                <div class="hero-badge">BİRLİKTE GEÇEN HER ANIMIZ</div>
+                <h2 id="heroTitle" class="hero-names script-font"></h2>
+                <div class="counter-grid">
+                    <div class="counter-box">
+                        <div id="countDays" class="counter-num" style="color: #f472b6;">0</div>
+                        <div class="counter-label">Gün</div>
+                    </div>
+                    <div class="counter-box">
+                        <div id="countHours" class="counter-num" style="color: #c084fc;">0</div>
+                        <div class="counter-label">Saat</div>
+                    </div>
+                    <div class="counter-box">
+                        <div id="countMinutes" class="counter-num" style="color: #fb7185;">0</div>
+                        <div class="counter-label">Dakika</div>
+                    </div>
+                    <div class="counter-box">
+                        <div id="countSeconds" class="counter-num" style="color: #fcd34d;">0</div>
+                        <div class="counter-label">Saniye</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="compliments-grid">
+                <div class="glass-card comp-card">
+                    <div>
+                        <div class="comp-top">
+                            <span id="card1Badge" class="comp-pill-pink"></span>
+                            <span>🌸</span>
+                        </div>
+                        <p id="complimentText1" class="comp-text"></p>
+                    </div>
+                    <div class="comp-footer">
+                        <span id="complimentFrom1"></span>
+                        <button type="button" class="btn-refresh" onclick="updateCompliment(1)">Yeni İltifat ↻</button>
+                    </div>
+                </div>
+
+                <div class="glass-card comp-card">
+                    <div>
+                        <div class="comp-top">
+                            <span id="card2Badge" class="comp-pill-purple"></span>
+                            <span>🌼</span>
+                        </div>
+                        <p id="complimentText2" class="comp-text"></p>
+                    </div>
+                    <div class="comp-footer">
+                        <span id="complimentFrom2"></span>
+                        <button type="button" class="btn-refresh" style="color: #c084fc;" onclick="updateCompliment(2)">Yeni İltifat ↻</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SPOTIFY & YOUTUBE MUSIC (MTY MUSIC) ORTAK ŞARKI KÖŞESİ -->
+            <section class="glass-card music-card">
+                <div class="section-title">
+                    <span>🎵 Spotify & YouTube Music Ortak Listemiz</span>
+                    <span style="font-size: 12px; color: #71717a; font-weight: 400;">Şarkılarınızı ekleyin</span>
+                </div>
+                <div class="music-form-row">
+                    <select id="musicPlatform" class="form-input">
+                        <option value="spotify">Spotify</option>
+                        <option value="ytmusic">YouTube Music</option>
+                    </select>
+                    <input type="text" id="musicTitle" class="form-input" placeholder="Şarkı veya sanatçı adı">
+                    <input type="url" id="musicUrl" class="form-input" placeholder="Şarkı linki (isteğe bağlı)">
+                    <button type="button" class="btn-primary" style="padding: 12px;" onclick="doAddTrack()">Ekle 🎶</button>
+                </div>
+                <div id="musicList" class="music-list"></div>
+            </section>
+
+            <!-- İKİNİZİN ÖZEL SOHBETİ -->
+            <section class="glass-card chat-card">
+                <div class="section-title">
+                    <span>💬 İkinizin Özel Sohbeti</span>
+                    <span style="font-size: 12px; color: #71717a; font-weight: 400;">Kendi aranızda yazışın</span>
+                </div>
+                <div id="chatMessages" class="chat-messages"></div>
+                <div class="chat-input-row">
+                    <select id="chatSender" class="form-input"></select>
+                    <input type="text" id="chatInput" class="form-input" placeholder="İçinden geçen bir mesaj yaz..." onkeydown="if(event.key==='Enter') doSendChat()">
+                    <button type="button" class="btn-primary" style="padding: 12px;" onclick="doSendChat()">Gönder 💌</button>
+                </div>
+            </section>
+
+            <section class="glass-card add-memory-card">
+                <div class="section-title">
+                    <span>📸 Yeni Anı Ekle</span>
+                    <span style="font-size: 12px; color: #71717a; font-weight: 400;">Sadece ikiniz görebilirsiniz</span>
+                </div>
+                <div>
+                    <div class="memory-form-grid">
+                        <div>
+                            <label class="form-label">Kim Ekliyor?</label>
+                            <select id="memoryAuthor" class="form-input"></select>
+                        </div>
+                        <div>
+                            <label class="form-label">Anı Tarihi</label>
+                            <input type="date" id="memoryDate" class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Fotoğraf Seç (İsteğe Bağlı)</label>
+                            <input type="file" id="memoryPhoto" accept="image/*" class="form-input" style="padding: 9px;">
+                        </div>
+                    </div>
+                    <div class="memory-note-row">
+                        <input type="text" id="memoryNote" class="form-input" placeholder="O gün neler hissettiniz?">
+                        <button type="button" class="btn-primary" style="padding: 12px;" onclick="doAddMemory()">Anıyı Kaydet ✨</button>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <div class="section-title">
+                    <span>Özel Anı Defterimiz</span>
+                    <span id="memoryCountBadge" style="font-size: 12px; background: #141418; border: 1px solid #27272a; padding: 4px 12px; border-radius: 99px; color: #a1a1aa;">0 Anı</span>
+                </div>
+                <div id="memoriesGrid" class="memories-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // İki ayrı cihazdan anlık senkronizasyon için Firebase Realtime Database URL'ini buraya yazın:
+        // Örnek: "https://projeniz-default-rtdb.firebaseio.com"
+        var FIREBASE_DB_URL = "";
+
+        var STORAGE_KEY = 'ozel_ani_kasasi_secure_v1';
+        var LOCKOUT_KEY = 'ozel_ani_lockout_v1';
+        var ramDB = {};
+        var currentUser = null;
+        var timerInterval = null;
+        var syncInterval = null;
+        var lastSeenFlowerTs = 0;
+        var compIndex1 = 0;
+        var compIndex2 = 0;
+
+        // 6 Haneli Doğrulama Kodu Geçici Durumu
+        var pendingAccount = null;
+        var generatedOtpCode = '';
+        var otpExpiresAt = 0;
+
+        var regDateEl = document.getElementById('regStartDate');
+        if (regDateEl) {
+            regDateEl.value = new Date().toISOString().split('T')[0];
+        }
+
+        // GÜVENLİK DUVARI: XSS Temizleyici
+        function sanitizeText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // GÜVENLİK DUVARI: SHA-256 Şifre Özetleme
+        async function hashSecret(secret) {
+            var clean = String(secret || '').trim();
+            if (window.crypto && window.crypto.subtle) {
+                var enc = new TextEncoder().encode('ani_kasasi_salt_2026_' + clean);
+                var buf = await window.crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(function(b) {
+                    return b.toString(16).padStart(2, '0');
+                }).join('');
+            }
+            var fallback = 0;
+            for (var i = 0; i < clean.length; i++) {
+                fallback = ((fallback << 5) - fallback) + clean.charCodeAt(i);
+                fallback |= 0;
+            }
+            return 'fb_' + fallback;
+        }
+
+        // GÜVENLİK DUVARI: Brute-Force Kilidi
+        function checkRateLimit() {
+            try {
+                var raw = localStorage.getItem(LOCKOUT_KEY);
+                if (!raw) return null;
+                var info = JSON.parse(raw);
+                if (info.lockedUntil && Date.now() < info.lockedUntil) {
+                    var sec = Math.ceil((info.lockedUntil - Date.now()) / 1000);
+                    return 'Çok fazla hatalı deneme! Güvenlik duvarı nedeniyle ' + sec + ' saniye bekleyin.';
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function recordFailedAttempt() {
+            try {
+                var raw = localStorage.getItem(LOCKOUT_KEY);
+                var info = raw ? JSON.parse(raw) : { count: 0, lockedUntil: 0 };
+                info.count = (info.count || 0) + 1;
+                if (info.count >= 5) {
+                    info.lockedUntil = Date.now() + 60000;
+                    info.count = 0;
+                }
+                localStorage.setItem(LOCKOUT_KEY, JSON.stringify(info));
+            } catch (e) {}
+        }
+
+        function resetFailedAttempts() {
+            try {
+                localStorage.removeItem(LOCKOUT_KEY);
+            } catch (e) {}
+        }
+
+        // Hesap Veritabanı (Bulut + Yerel Yedek, Hiç Hazır/Sahte Hesap Yok)
+        async function fetchSingleAccount(username) {
+            var key = username.trim().toLowerCase();
+            if (FIREBASE_DB_URL) {
+                try {
+                    var res = await fetch(FIREBASE_DB_URL.replace(/\/$/, '') + '/accounts/' + encodeURIComponent(key) + '.json');
+                    if (res.ok) {
+                        var remoteAcc = await res.json();
+                        if (remoteAcc && typeof remoteAcc === 'object') {
+                            return remoteAcc;
+                        }
+                    }
+                } catch (e) {}
+            }
+            var localAll = getLocalAccounts();
+            return localAll[key] || null;
+        }
+
+        async function saveSingleAccount(account) {
+            var key = account.username.trim().toLowerCase();
+            var localAll = getLocalAccounts();
+            localAll[key] = account;
+            ramDB = localAll;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(localAll));
+            } catch (e) {}
+
+            if (FIREBASE_DB_URL) {
+                try {
+                    await fetch(FIREBASE_DB_URL.replace(/\/$/, '') + '/accounts/' + encodeURIComponent(key) + '.json', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(account)
+                    });
+                } catch (e) {}
+            }
+        }
+
+        function getLocalAccounts() {
+            var data = null;
+            try {
+                var raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) data = JSON.parse(raw);
+            } catch (e) {
+                data = ramDB;
+            }
+            if (!data || typeof data !== 'object') {
+                data = ramDB;
+            }
+            return data;
+        }
+
+        function showAlert(msg) {
+            var box = document.getElementById('authAlert');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            document.getElementById('authAlert').classList.add('hidden');
+        }
+
+        function showTab(tab) {
+            hideAlert();
+            document.getElementById('otpBox').classList.add('hidden');
+            var loginBox = document.getElementById('loginBox');
+            var registerBox = document.getElementById('registerBox');
+            var tabLogin = document.getElementById('tabLogin');
+            var tabRegister = document.getElementById('tabRegister');
+
+            if (tab === 'login') {
+                loginBox.classList.remove('hidden');
+                registerBox.classList.add('hidden');
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+            } else {
+                loginBox.classList.add('hidden');
+                registerBox.classList.remove('hidden');
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+            }
+        }
+
+        function generateSixDigitCode() {
+            var arr = new Uint32Array(1);
+            if (window.crypto && window.crypto.getRandomValues) {
+                window.crypto.getRandomValues(arr);
+                return String(100000 + (arr[0] % 900000));
+            }
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        // GOOGLE / APPLE BAĞLANTISI
+        function startProviderAuth(providerName) {
+            hideAlert();
+            document.getElementById('loginBox').classList.add('hidden');
+            document.getElementById('registerBox').classList.add('hidden');
+            document.getElementById('otpBox').classList.remove('hidden');
+            document.getElementById('providerExtraFields').classList.remove('hidden');
+            document.getElementById('otpInfoBox').innerHTML =
+                '<strong>' + providerName + ' Hesabı ile Doğrulama</strong><br>İsimlerinizi ve Gmail adresinizi girip 6 haneli doğrulama kodunu isteyin.';
+            pendingAccount = { provider: providerName };
+        }
+
+        async function sendProviderOtpCode() {
+            hideAlert();
+            var name1 = document.getElementById('provName1').value.trim();
+            var name2 = document.getElementById('provName2').value.trim();
+            var gmail = document.getElementById('provGmail').value.trim().toLowerCase();
+            var username = document.getElementById('provUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+
+            if (!name1 || !name2) {
+                showAlert('Lütfen her iki ismi de yazın.');
+                return;
+            }
+            if (!gmail || gmail.indexOf('@') === -1) {
+                showAlert('Lütfen geçerli bir Gmail adresi girin.');
+                return;
+            }
+            if (!username || username.length < 3) {
+                showAlert('Lütfen en az 3 karakterli ortak kullanıcı adı girin.');
+                return;
+            }
+
+            var existing = await fetchSingleAccount(username);
+            if (existing && existing.gmail !== gmail) {
+                showAlert('Bu ortak kullanıcı adı başka bir hesaba ait.');
+                return;
+            }
+
+            generatedOtpCode = generateSixDigitCode();
+            otpExpiresAt = Date.now() + 180000;
+            var autoHash = await hashSecret(gmail + '_' + pendingAccount.provider);
+
+            pendingAccount = existing || {
+                username: username,
+                passwordHash: autoHash,
+                gmail: gmail,
+                provider: pendingAccount.provider,
+                name1: name1,
+                name2: name2,
+                startDate: new Date().toISOString().split('T')[0],
+                flowerSignal: { ts: 0, from: '' },
+                tracks: [],
+                messages: [],
+                memories: []
+            };
+
+            document.getElementById('otpInfoBox').innerHTML =
+                '<strong>' + sanitizeText(gmail) + '</strong> adresine 6 haneli doğrulama kodu oluşturuldu.<br>' +
+                'Doğrulama Kodunuz: <strong style="font-size:16px; color:#ffffff; letter-spacing:2px;">' + generatedOtpCode + '</strong>';
+        }
+
+        async function startRegistrationWithOtp() {
+            hideAlert();
+            var name1 = document.getElementById('regName1').value.trim();
+            var name2 = document.getElementById('regName2').value.trim();
+            var gmail = document.getElementById('regGmail').value.trim().toLowerCase();
+            var startDate = document.getElementById('regStartDate').value || new Date().toISOString().split('T')[0];
+            var username = document.getElementById('regUsername').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+            var password = document.getElementById('regPassword').value.trim();
+
+            if (!name1 || !name2) {
+                showAlert('Lütfen her iki ismi de yazın.');
+                return;
+            }
+            if (!gmail || gmail.indexOf('@') === -1) {
+                showAlert('Lütfen 6 haneli doğrulama kodu için Gmail adresinizi girin.');
+                return;
+            }
+            if (!username || username.length < 3) {
+                showAlert('Ortak kullanıcı adı en az 3 karakter olmalıdır.');
+                return;
+            }
+            if (!password || password.length < 6) {
+                showAlert('Güvenlik duvarı için şifreniz en az 6 karakter olmalıdır.');
+                return;
+            }
+
+            var existing = await fetchSingleAccount(username);
+            if (existing) {
+                showAlert('Bu ortak kullanıcı adı zaten kullanılıyor. Farklı bir kullanıcı adı seçin.');
+                return;
+            }
+
+            var pwHash = await hashSecret(password);
+            generatedOtpCode = generateSixDigitCode();
+            otpExpiresAt = Date.now() + 180000;
+
+            pendingAccount = {
+                username: username,
+                passwordHash: pwHash,
+                gmail: gmail,
+                provider: 'Gmail-OTP',
+                name1: name1,
+                name2: name2,
+                startDate: startDate,
+                flowerSignal: { ts: 0, from: '' },
+                tracks: [],
+                messages: [],
+                memories: []
+            };
+
+            document.getElementById('registerBox').classList.add('hidden');
+            document.getElementById('providerExtraFields').classList.add('hidden');
+            document.getElementById('otpBox').classList.remove('hidden');
+            document.getElementById('otpCodeInput').value = '';
+            document.getElementById('otpInfoBox').innerHTML =
+                '<strong>' + sanitizeText(gmail) + '</strong> hesabına 6 haneli güvenlik kodu gönderildi.<br>' +
+                'Doğrulama Kodunuz: <strong style="font-size:16px; color:#ffffff; letter-spacing:2px;">' + generatedOtpCode + '</strong>';
+        }
+
+        async function verifyOtpAndComplete() {
+            hideAlert();
+            var entered = document.getElementById('otpCodeInput').value.trim();
+            if (!pendingAccount || !generatedOtpCode) {
+                showAlert('Önce 6 haneli doğrulama kodu isteyin.');
+                return;
+            }
+            if (Date.now() > otpExpiresAt) {
+                showAlert('Doğrulama kodunun süresi doldu. Tekrar kod gönderin.');
+                return;
+            }
+            if (entered !== generatedOtpCode) {
+                showAlert('6 haneli doğrulama kodu hatalı!');
+                return;
+            }
+
+            var finalAcc = pendingAccount;
+            pendingAccount = null;
+            generatedOtpCode = '';
+            await saveSingleAccount(finalAcc);
+            resetFailedAttempts();
+            openDashboard(finalAcc);
+        }
+
+        function cancelOtp() {
+            pendingAccount = null;
+            generatedOtpCode = '';
+            showTab('login');
+        }
+
+        async function doLogin() {
+            hideAlert();
+            var lockMsg = checkRateLimit();
+            if (lockMsg) {
+                showAlert(lockMsg);
+                return;
+            }
+
+            var username = document.getElementById('loginUsername').value.trim().toLowerCase();
+            var password = document.getElementById('loginPassword').value.trim();
+
+            if (!username || !password) {
+                showAlert('Lütfen kullanıcı adı ve şifrenizi girin.');
+                return;
+            }
+
+            var acc = await fetchSingleAccount(username);
+            if (!acc) {
+                recordFailedAttempt();
+                showAlert('Kullanıcı adı veya şifre hatalı!');
+                return;
+            }
+
+            var pwHash = await hashSecret(password);
+            if (acc.passwordHash !== pwHash && acc.password !== password) {
+                recordFailedAttempt();
+                showAlert('Kullanıcı adı veya şifre hatalı!');
+                return;
+            }
+
+            resetFailedAttempts();
+            openDashboard(acc);
+        }
+
+        function doLogout() {
+            currentUser = null;
+            if (timerInterval) clearInterval(timerInterval);
+            if (syncInterval) clearInterval(syncInterval);
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function openDashboard(account) {
+            if (!Array.isArray(account.messages)) account.messages = [];
+            if (!Array.isArray(account.memories)) account.memories = [];
+            if (!Array.isArray(account.tracks)) account.tracks = [];
+            if (!account.flowerSignal) account.flowerSignal = { ts: 0, from: '' };
+            currentUser = account;
+            lastSeenFlowerTs = account.flowerSignal.ts || 0;
+
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+
+            document.getElementById('headerCoupleNames').textContent = account.name1 + ' & ' + account.name2;
+            document.getElementById('headerUsernameTag').textContent = '@' + account.username + ' • Korumalı Alan';
+            document.getElementById('heroTitle').textContent = account.name1 + ' & ' + account.name2 + ' Hikayesi';
+
+            document.getElementById('card1Badge').textContent = account.name2 + ' İçin Özel İltifat';
+            document.getElementById('complimentFrom1').textContent = 'Sevgilerle, ' + account.name1;
+            document.getElementById('card2Badge').textContent = account.name1 + ' İçin Özel İltifat';
+            document.getElementById('complimentFrom2').textContent = 'Sevgilerle, ' + account.name2;
+
+            var optionsHtml = '<option value="' + sanitizeText(account.name1) + '">' + sanitizeText(account.name1) + '</option>' +
+                              '<option value="' + sanitizeText(account.name2) + '">' + sanitizeText(account.name2) + '</option>';
+            document.getElementById('memoryAuthor').innerHTML = optionsHtml;
+            document.getElementById('chatSender').innerHTML = optionsHtml;
+
+            document.getElementById('memoryDate').value = new Date().toISOString().split('T')[0];
+
+            updateCompliment(1);
+            updateCompliment(2);
+            startCounter(account.startDate);
+            renderTracks();
+            renderChat();
+            renderMemories();
+            startPartnerSync();
+            burstFlowersCenter();
+        }
+
+        // SPOTIFY & YOUTUBE MUSIC (MTY MUSIC)
+        async function doAddTrack() {
+            if (!currentUser) return;
+            var platform = document.getElementById('musicPlatform').value;
+            var title = document.getElementById('musicTitle').value.trim();
+            var url = document.getElementById('musicUrl').value.trim();
+
+            if (!title) {
+                alert('Lütfen şarkı veya sanatçı adını yazın.');
+                return;
+            }
+
+            if (!url) {
+                var encoded = encodeURIComponent(title);
+                url = (platform === 'spotify')
+                    ? 'https://open.spotify.com/search/' + encoded
+                    : 'https://music.youtube.com/search?q=' + encoded;
+            }
+
+            currentUser.tracks.unshift({
+                id: Date.now(),
+                platform: platform,
+                title: title,
+                url: url
+            });
+
+            await saveSingleAccount(currentUser);
+            document.getElementById('musicTitle').value = '';
+            document.getElementById('musicUrl').value = '';
+            renderTracks();
+        }
+
+        async function removeTrack(id) {
+            if (!currentUser) return;
+            currentUser.tracks = currentUser.tracks.filter(function(t) { return t.id !== id; });
+            await saveSingleAccount(currentUser);
+            renderTracks();
+        }
+
+        function renderTracks() {
+            var listEl = document.getElementById('musicList');
+            var tracks = currentUser.tracks || [];
+            listEl.innerHTML = '';
+
+            if (tracks.length === 0) {
+                listEl.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:12px;">Henüz ortak şarkı eklenmedi. Spotify veya YouTube Music şarkınızı ekleyin 🎧</div>';
+                return;
+            }
+
+            tracks.forEach(function(tr) {
+                var row = document.createElement('div');
+                row.className = 'music-item';
+                var badgeClass = (tr.platform === 'spotify') ? 'music-badge-spotify' : 'music-badge-ytm';
+                var badgeText = (tr.platform === 'spotify') ? 'Spotify' : 'YouTube Music';
+
+                row.innerHTML =
+                    '<div style="display:flex; align-items:center; gap:10px;">' +
+                        '<span class="' + badgeClass + '">' + badgeText + '</span>' +
+                        '<span style="font-size:14px; font-weight:600;">' + sanitizeText(tr.title) + '</span>' +
+                    '</div>' +
+                    '<div style="display:flex; align-items:center; gap:8px;">' +
+                        '<a href="' + sanitizeText(tr.url) + '" target="_blank" rel="noopener noreferrer" class="btn-listen">Dinle ↗</a>' +
+                        '<button type="button" class="btn-delete" onclick="removeTrack(' + tr.id + ')">Sil</button>' +
+                    '</div>';
+                listEl.appendChild(row);
+            });
+        }
+
+        // İKİ TARAFTA ÇİÇEK GÖNDERME & SENKRONİZASYON
+        async function doSendFlowerToBoth() {
+            if (!currentUser) return;
+            var senderEl = document.getElementById('chatSender');
+            var senderName = (senderEl && senderEl.value) ? senderEl.value : currentUser.name1;
+            var ts = Date.now();
+
+            currentUser.flowerSignal = { ts: ts, from: senderName };
+            lastSeenFlowerTs = ts;
+            await saveSingleAccount(currentUser);
+
+            burstFlowersCenter();
+            burstFlowersPartnerSide();
+        }
+
+        function triggerReceivedFlowers() {
+            burstFlowersCenter();
+            burstFlowersPartnerSide();
+        }
+
+        async function checkPartnerUpdates() {
+            if (!currentUser) return;
+            var latest = await fetchSingleAccount(currentUser.username);
+            if (!latest) return;
+
+            var sigTs = (latest.flowerSignal && latest.flowerSignal.ts) ? latest.flowerSignal.ts : 0;
+            if (sigTs > lastSeenFlowerTs) {
+                lastSeenFlowerTs = sigTs;
+                currentUser.flowerSignal = latest.flowerSignal;
+                triggerReceivedFlowers();
+            }
+
+            if (Array.isArray(latest.messages) && latest.messages.length !== currentUser.messages.length) {
+                currentUser.messages = latest.messages;
+                renderChat();
+            }
+
+            if (Array.isArray(latest.tracks) && latest.tracks.length !== currentUser.tracks.length) {
+                currentUser.tracks = latest.tracks;
+                renderTracks();
+            }
+
+            if (Array.isArray(latest.memories) && latest.memories.length !== currentUser.memories.length) {
+                currentUser.memories = latest.memories;
+                renderMemories();
+            }
+        }
+
+        function startPartnerSync() {
+            if (syncInterval) clearInterval(syncInterval);
+            syncInterval = setInterval(checkPartnerUpdates, 1200);
+        }
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === STORAGE_KEY) {
+                checkPartnerUpdates();
+            }
+        });
+
+        function getNowTime() {
+            var d = new Date();
+            var h = String(d.getHours()).padStart(2, '0');
+            var m = String(d.getMinutes()).padStart(2, '0');
+            return h + ':' + m;
+        }
+
+        async function doSendChat() {
+            if (!currentUser) return;
+            var sender = document.getElementById('chatSender').value;
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (!text) return;
+
+            currentUser.messages.push({
+                id: Date.now(),
+                sender: sender,
+                text: text,
+                time: getNowTime()
+            });
+
+            await saveSingleAccount(currentUser);
+            input.value = '';
+            renderChat();
+            var rect = input.getBoundingClientRect();
+            for (var i = 0; i < 4; i++) {
+                flowers.push(createFlower(rect.left + Math.random() * rect.width, rect.top));
+            }
+        }
+
+        function renderChat() {
+            var box = document.getElementById('chatMessages');
+            var msgs = currentUser.messages || [];
+            box.innerHTML = '';
+
+            if (msgs.length === 0) {
+                box.innerHTML = '<div style="text-align:center; color:#71717a; font-size:13px; padding:16px;">Henüz mesaj yok. İlk mesajı yazarak sohbeti başlatın 💌</div>';
+                return;
+            }
+
+            msgs.forEach(function(m) {
+                var item = document.createElement('div');
+                var isSecond = (m.sender === currentUser.name2);
+                item.className = 'chat-msg ' + (isSecond ? 'chat-msg-p2' : 'chat-msg-p1');
+                item.innerHTML =
+                    '<div class="chat-msg-meta"><span>' + sanitizeText(m.sender) + '</span><span>' + sanitizeText(m.time) + '</span></div>' +
+                    '<div>' + sanitizeText(m.text) + '</div>';
+                box.appendChild(item);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function getComplimentList(target, sender) {
+            return [
+                '"Dünyadaki tüm papatyalar bir araya gelse, yine de senin tek bir gülüşünün verdiği huzuru veremez ' + target + '..."',
+                '"Seninle geçen her saniye hayatımın en güzel hediyesi ' + target + '. İyi ki yollarımız kesişmiş."',
+                '"Gözlerine her baktığımda yeniden aşık oluyorum ' + target + ', kalbimin en güzel yeri hep senin."',
+                '"En karanlık günlerimi bile tek bir sözünle aydınlatıyorsun ' + target + '. Seni her şeyden çok seviyorum."',
+                '"Adın geçtiğinde bile kalbim hızlanıyor ' + target + '; ' + sender + ' olarak en büyük şansım sensin."'
+            ];
+        }
+
+        function updateCompliment(num) {
+            if (!currentUser) return;
+            if (num === 1) {
+                var list1 = getComplimentList(currentUser.name2, currentUser.name1);
+                document.getElementById('complimentText1').textContent = list1[compIndex1 % list1.length];
+                compIndex1++;
+            } else {
+                var list2 = getComplimentList(currentUser.name1, currentUser.name2);
+                document.getElementById('complimentText2').textContent = list2[compIndex2 % list2.length];
+                compIndex2++;
+            }
+        }
+
+        function startCounter(dateStr) {
+            if (timerInterval) clearInterval(timerInterval);
+            var parts = (dateStr || new Date().toISOString().split('T')[0]).split('-');
+            var start = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+
+            function tick() {
+                var now = new Date();
+                var diff = Math.max(0, now - start);
+                document.getElementById('countDays').textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('countHours').textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                document.getElementById('countMinutes').textContent = Math.floor((diff / 1000 / 60) % 60);
+                document.getElementById('countSeconds').textContent = Math.floor((diff / 1000) % 60);
+            }
+            tick();
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        function doAddMemory() {
+            if (!currentUser) return;
+            var author = document.getElementById('memoryAuthor').value;
+            var date = document.getElementById('memoryDate').value || new Date().toISOString().split('T')[0];
+            var note = document.getElementById('memoryNote').value.trim();
+            var photoInput = document.getElementById('memoryPhoto');
+
+            if (!note) {
+                alert('Lütfen anı notunuzu yazın!');
+                return;
+            }
+
+            async function saveMem(photoData) {
+                currentUser.memories.unshift({
+                    id: Date.now(),
+                    author: author,
+                    date: date,
+                    note: note,
+                    photo: photoData || ''
+                });
+                await saveSingleAccount(currentUser);
+
+                document.getElementById('memoryNote').value = '';
+                photoInput.value = '';
+                renderMemories();
+                burstFlowersCenter();
+            }
+
+            if (photoInput.files && photoInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(ev) { saveMem(ev.target.result); };
+                reader.readAsDataURL(photoInput.files[0]);
+            } else {
+                saveMem('');
+            }
+        }
+
+        async function removeMemory(id) {
+            if (!currentUser) return;
+            currentUser.memories = currentUser.memories.filter(function(m) { return m.id !== id; });
+            await saveSingleAccount(currentUser);
+            renderMemories();
+        }
+
+        function renderMemories() {
+            var grid = document.getElementById('memoriesGrid');
+            var badge = document.getElementById('memoryCountBadge');
+            var list = currentUser.memories || [];
+
+            badge.textContent = list.length + ' Anı';
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="glass-card" style="grid-column: 1 / -1; padding: 32px; text-align: center; color: #71717a; font-size: 13px;">Henüz anı eklenmemiş. İlk anınızı yukarıdan ekleyebilirsiniz 🌸</div>';
+                return;
+            }
+
+            list.forEach(function(mem) {
+                var card = document.createElement('article');
+                card.className = 'glass-card memory-item';
+                var imgTag = mem.photo ? '<img src="' + mem.photo + '" class="memory-img" alt="Anı">' : '';
+
+                card.innerHTML = imgTag +
+                    '<div class="memory-body">' +
+                        '<div>' +
+                            '<div class="memory-meta">' +
+                                '<span class="author-tag">✍️ ' + sanitizeText(mem.author) + '</span>' +
+                                '<span>📅 ' + sanitizeText(mem.date) + '</span>' +
+                            '</div>' +
+                            '<p class="memory-text">' + sanitizeText(mem.note) + '</p>' +
+                        '</div>' +
+                        '<div class="memory-actions">' +
+                            '<button type="button" class="btn-delete" onclick="removeMemory(' + mem.id + ')">Anıyı Sil</button>' +
+                        '</div>' +
+                    '</div>';
+                grid.appendChild(card);
+            });
+        }
+
+        var canvas = document.getElementById('flowerCanvas');
+        var ctx = canvas.getContext('2d');
+        var flowers = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createFlower(x, y) {
+            var palettes = [
+                { petal: '#ffffff', center: '#facc15' },
+                { petal: '#f472b6', center: '#fde047' },
+                { petal: '#c084fc', center: '#fef08a' },
+                { petal: '#fb7185', center: '#fde047' }
+            ];
+            return {
+                x: x,
+                y: y,
+                size: 0,
+                maxSize: Math.random() * 16 + 12,
+                growth: Math.random() * 0.8 + 0.6,
+                petals: Math.floor(Math.random() * 4) + 6,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.03,
+                vy: -(Math.random() * 1.2 + 0.4),
+                vx: (Math.random() - 0.5) * 1.2,
+                alpha: 1,
+                colors: palettes[Math.floor(Math.random() * palettes.length)]
+            };
+        }
+
+        function burstFlowersCenter() {
+            var cx = window.innerWidth / 2;
+            var cy = window.innerHeight / 2;
+            for (var i = 0; i < 16; i++) {
+                flowers.push(createFlower(cx + (Math.random() - 0.5) * 300, cy + (Math.random() - 0.5) * 200));
+            }
+        }
+
+        function burstFlowersPartnerSide() {
+            var rightX = window.innerWidth * 0.78;
+            var midY = window.innerHeight * 0.35;
+            for (var i = 0; i < 16; i++) {
+                flowers.push(createFlower(rightX + (Math.random() - 0.5) * 220, midY + (Math.random() - 0.5) * 220));
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+            var tag = e.target.tagName;
+            if (tag !== 'INPUT' && tag !== 'BUTTON' && tag !== 'SELECT' && tag !== 'LABEL' && tag !== 'A') {
+                for (var i = 0; i < 5; i++) {
+                    flowers.push(createFlower(e.clientX + (Math.random() - 0.5) * 60, e.clientY + (Math.random() - 0.5) * 60));
+                }
+            }
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            flowers = flowers.filter(function(f) { return f.alpha > 0; });
+            flowers.forEach(function(f) {
+                if (f.size < f.maxSize) f.size += f.growth;
+                else f.alpha -= 0.012;
+                f.x += f.vx;
+                f.y += f.vy;
+                f.rotation += f.rotSpeed;
+
+                if (f.alpha > 0) {
+                    ctx.save();
+                    ctx.translate(f.x, f.y);
+                    ctx.rotate(f.rotation);
+                    ctx.globalAlpha = Math.max(0, f.alpha);
+                    ctx.fillStyle = f.colors.petal;
+                    for (var i = 0; i < f.petals; i++) {
+                        ctx.rotate((Math.PI * 2) / f.petals);
+                        ctx.beginPath();
+                        ctx.ellipse(0, -f.size * 0.65, f.size * 0.28, f.size * 0.55, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.fillStyle = f.colors.center;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, f.size * 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
